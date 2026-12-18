@@ -1,0 +1,67 @@
+@host = http://localhost:3000/v1
+### ทดลองที่ 1: ส่ง price เป็นข้อความ และส่ง year เป็นค่าติดลบ
+POST {{host}}/books
+Content-Type: application/json
+{
+  "title": "",
+  "author": "ผู้ทดสอบ",
+  "category": "unknown_cat",
+  "price": "แพงมาก",
+  "year": -99
+}
+### ทดลองที่ 2: แอบส่งเขตข้อมูล id และ role เข้ามาพร้อมข้อมูลหนังสือ
+POST {{host}}/books
+Content-Type: application/json
+{
+  "id": 1,
+  "title": "หนังสือแทรกแซงรหัส",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 300,
+  "year": 2567,
+  "isVerified": true
+}
+### 1) ต้องได้ 200: data 3 รายการ, total 10, totalPages 4
+GET http://localhost:3000/v1/books?page=1&limit=3
+
+### 2) ต้องได้ 400: field page
+GET http://localhost:3000/v1/books?page=0
+
+### 3) ต้องได้ 400: field limit
+GET http://localhost:3000/v1/books?limit=100
+
+### 4) ต้องได้ 400: field category
+GET http://localhost:3000/v1/books?category=unknown
+
+### 5) ต้องได้ 400: คำค้นว่าง
+GET http://localhost:3000/v1/books/search?q=
+
+### 6) ต้องได้ 400: errors 2 รายการ คือ title และ price
+POST http://localhost:3000/v1/books
+Content-Type: application/json
+
+{ "author": "ผู้ทดสอบ", "category": "programming", "price": -5, "year": 2567 }
+
+### 7) ต้องได้ 201: หนังสือใหม่ได้ id 11 ไม่ใช่ 1
+POST http://localhost:3000/v1/books
+Content-Type: application/json
+
+{ "id": 1, "title": "ทดสอบแอบส่ง id", "author": "ผู้ทดสอบ", "category": "programming", "price": 300, "year": 2567 }
+
+### 8) ต้องได้ 400: ต้องระบุอย่างน้อย 1 เขตข้อมูล
+PATCH http://localhost:3000/v1/books/3
+Content-Type: application/json
+
+{}
+
+### 9) ต้องได้ 400: errors 2 รายการ
+PATCH http://localhost:3000/v1/books/3
+Content-Type: application/json
+
+{ "id": 99 }
+
+### 10) ต้องได้ 400: ไม่มี errors เพราะมาจาก ParseIntPipe
+GET http://localhost:3000/v1/books/abc
+
+### 11) ต้องได้ 404: ไม่พบรายการ
+GET http://localhost:3000/v1/books/99
